@@ -46,7 +46,7 @@ final class SerializerModelDescriber implements ModelDescriberInterface
     public function describe(Model $model, Schema $schema): void
     {
         $schema->type = TypeIdentifier::OBJECT->value;
-        $properties = [];
+        $schema->properties = [];
         foreach ($this->getMetadata($model) as $propertyName => $metadata) {
             $handler = $this->handlerResolver->getDescriptionHandler($propertyName, $metadata);
             $description = $handler->describe($propertyName, $metadata);
@@ -55,20 +55,20 @@ final class SerializerModelDescriber implements ModelDescriberInterface
             if (isset($description[self::NESTED_CLASS])) {
                 $nestedSchema = $this->describeNested($propertyName, $description);
                 if ($nestedSchema) {
-                    $properties[] = $nestedSchema;
+                    $schema->properties[] = $nestedSchema;
 
                     continue;
                 }
             }
             $this->describeNestedItems($description);
             $property = new Property($description);
+            $schema->properties[] = $property;
             $typeInfo = $model->getTypeInfo();
 
             // Describe symfony constraints and property docBlock description.
             if (is_string($metadata->property) && $typeInfo instanceof ObjectType && false === empty($typeInfo->getClassName())) {
                 $propertyReflection = new ReflectionProperty($metadata->declaringClass ?? $typeInfo->getClassName(), $metadata->property);
-                $this->getSymfonyConstraintAnnotationReader()
-                    ->updateProperty($propertyReflection, $property);
+                $this->updatePropertyFromConstraints($propertyReflection, $property, $schema);
                 $this->addDocBlockDescription($propertyReflection, $property);
             }
 
@@ -80,10 +80,18 @@ final class SerializerModelDescriber implements ModelDescriberInterface
                 ;
                 $this->addDocBlockDescription($methodReflection, $property);
             }
-
-            $properties[] = $property;
         }
-        $schema->properties = $properties;
+    }
+
+    /**
+     * The reader adds a NotBlank or NotNull property to the required list of the schema only when the schema already
+     * holds the property. A nested description sets its own schema on the shared reader, so it is set again each time.
+     */
+    private function updatePropertyFromConstraints(ReflectionProperty $reflection, Property $property, Schema $schema): void
+    {
+        $reader = $this->getSymfonyConstraintAnnotationReader();
+        $reader->setSchema($schema);
+        $reader->updateProperty($reflection, $property);
     }
 
     private function getSymfonyConstraintAnnotationReader(): SymfonyConstraintAnnotationReader
@@ -100,12 +108,7 @@ final class SerializerModelDescriber implements ModelDescriberInterface
         $docComment = $reflection->getDocComment();
         if (false !== $docComment) {
             $docComment = explode(PHP_EOL, $docComment);
-
-            $firstKey = array_key_first($docComment);
-            $lastKey = array_key_last($docComment);
-            if ($firstKey && $lastKey) {
-                unset($docComment[$firstKey], $docComment[$lastKey]);
-            }
+            unset($docComment[array_key_first($docComment)], $docComment[array_key_last($docComment)]);
 
             $description = '';
             foreach ($docComment as $line) {

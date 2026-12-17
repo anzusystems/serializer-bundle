@@ -6,6 +6,7 @@ namespace AnzuSystems\SerializerBundle\Tests;
 
 use AnzuSystems\SerializerBundle\AnzuSystemsSerializerBundle;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
+use Nelmio\ApiDocBundle\NelmioApiDocBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -20,6 +21,7 @@ final class AnzuTestKernel extends Kernel
     {
         yield new FrameworkBundle();
         yield new DoctrineBundle();
+        yield new NelmioApiDocBundle();
         yield new AnzuSystemsSerializerBundle();
     }
 

@@ -371,6 +371,16 @@ Worth knowing:
 
 Model describer will be automatically registered if [NelmioApiDocBundle](https://github.com/nelmio/NelmioApiDocBundle) is present.
 Symfony annotations are also supported/reflected in documentation. DocBlock titles are also added automatically as description for properties and methods.
+`#[Assert\NotBlank]` and `#[Assert\NotNull]` add the property to the `required` list of the schema.
+
+A `#[SerializeParam]` argument of a GET action is documented as query parameters, one per serialized property, with the
+type, format, enum and `required` of the schema. A parameter declared with `#[OA\QueryParameter]` on the action keeps
+its own values:
+```php
+#[Route('/summary', methods: [Request::METHOD_GET])]
+#[OA\QueryParameter(name: 'limit', description: 'Page size.', schema: new OA\Schema(type: 'integer', maximum: 100))]
+public function getSummary(#[SerializeParam] SummaryRequestDto $request): JsonResponse
+```
 
 In case you create a custom handler, you can override the generated description by adding the following method to the handler:
 ```php
@@ -443,3 +453,5 @@ public function create(#[SerializeParam] Topic $topic): JsonResponse
     );
 }
 ```
+A GET action reads the object from the query parameters instead of the body. A nullable argument gets `null` when the
+request has no data: no query parameters for GET, an empty body for other methods.

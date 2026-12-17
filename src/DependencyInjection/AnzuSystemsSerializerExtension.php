@@ -16,6 +16,7 @@ use AnzuSystems\SerializerBundle\Handler\Handlers\ObjectHandler;
 use AnzuSystems\SerializerBundle\Handler\Handlers\UuidHandler;
 use AnzuSystems\SerializerBundle\Metadata\MetadataFactory;
 use AnzuSystems\SerializerBundle\Metadata\MetadataRegistry;
+use AnzuSystems\SerializerBundle\OpenApi\SerializeParamDescriber;
 use AnzuSystems\SerializerBundle\OpenApi\SerializerModelDescriber;
 use AnzuSystems\SerializerBundle\Request\ValueResolver\SerializerValueResolver;
 use AnzuSystems\SerializerBundle\Serializer;
@@ -25,6 +26,7 @@ use AnzuSystems\SerializerBundle\Service\PropertyAccessor;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Nelmio\ApiDocBundle\ModelDescriber\ModelDescriberInterface;
+use Nelmio\ApiDocBundle\RouteDescriber\RouteArgumentDescriber\RouteArgumentDescriberInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -166,6 +168,14 @@ final class AnzuSystemsSerializerExtension extends Extension
                     ->setArgument('$metadataRegistry', new Reference(MetadataRegistry::class))
                     ->setArgument('$handlerResolver', new Reference(HandlerResolver::class))
                     ->addTag('nelmio_api_doc.model_describer', ['priority' => 500])
+            );
+        }
+
+        if (interface_exists(RouteArgumentDescriberInterface::class)) {
+            $container->setDefinition(
+                SerializeParamDescriber::class,
+                new Definition(SerializeParamDescriber::class)
+                    ->addTag('nelmio_api_doc.route_argument_describer')
             );
         }
     }
