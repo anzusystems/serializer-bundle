@@ -108,12 +108,7 @@ final class SerializerModelDescriber implements ModelDescriberInterface
         $docComment = $reflection->getDocComment();
         if (false !== $docComment) {
             $docComment = explode(PHP_EOL, $docComment);
-
-            $firstKey = array_key_first($docComment);
-            $lastKey = array_key_last($docComment);
-            if ($firstKey && $lastKey) {
-                unset($docComment[$firstKey], $docComment[$lastKey]);
-            }
+            unset($docComment[array_key_first($docComment)], $docComment[array_key_last($docComment)]);
 
             $description = '';
             foreach ($docComment as $line) {
