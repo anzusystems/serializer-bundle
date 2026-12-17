@@ -30,7 +30,7 @@ final class SerializerValueResolver implements ValueResolverInterface
             return [];
         }
 
-        if ($argument->isNullable() && empty($request->getContent())) {
+        if ($argument->isNullable() && false === $this->hasData($request)) {
             return [null];
         }
 
@@ -39,6 +39,15 @@ final class SerializerValueResolver implements ValueResolverInterface
         $type = $attribute->type ?? $class;
 
         return [$this->getValue($request, $type)];
+    }
+
+    private function hasData(Request $request): bool
+    {
+        if ($request->isMethod(Request::METHOD_GET)) {
+            return $request->query->count() > 0;
+        }
+
+        return false === empty($request->getContent());
     }
 
     /**

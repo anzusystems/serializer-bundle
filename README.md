@@ -453,3 +453,5 @@ public function create(#[SerializeParam] Topic $topic): JsonResponse
     );
 }
 ```
+A GET action reads the object from the query parameters instead of the body. A nullable argument gets `null` when the
+request has no data: no query parameters for GET, an empty body for other methods.
